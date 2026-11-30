@@ -333,7 +333,7 @@ in
                 ATTR{idVendor}=="1415", ATTR{idProduct}=="2000", MODE="777"
 
         				# Disable laptop camera
-        				SUBSYSTEM=="usb", ATTRS{idVendor}=="0408", ATTRS{idProduct}=="5477", ATTR{authorized}="0"
+        				# SUBSYSTEM=="usb", ATTRS{idVendor}=="0408", ATTRS{idProduct}=="5477", ATTR{authorized}="0"
 
                 # Rules for bluetooth
 
@@ -371,9 +371,17 @@ in
     open = true;
     # accessible via `nvidia-settings`.
     nvidiaSettings = true;
-    branch = "stable";
+    # branch = "beta";
     # Optionally, you may need to select the appropriate driver version for your specific GPU.
     # package = config.boot.kernelPackages.nvidiaPackages.stable; # or beta
+    package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
+      version = "595.112.07";
+      sha256_64bit = "sha256-Gjjs1Tii2mIypzMBhAY69Z6fyUbJCMylVb0HkJhIufA=";
+      sha256_aarch64 = "sha256-7qQuOKX9xS/wpKa+bEOqsS2euJjJu182vl+6UU6bxR0=";
+      openSha256 = "sha256-nQnXGCcvo4i7eGaVft3Xc9dRUPPH0v9Zi87cfI4i/Ys=";
+      settingsSha256 = "sha256-2bWSou/9J3EojhSRXBol/+yGGu2XZ6EuCptb5qXHM14=";
+      persistencedSha256 = "sha256-cGMEUXN7WPu822zZDLTSu6Owj8VXG4PNmhe9oKqMMKI=";
+    };
   };
   boot.extraModprobeConfig = ''
     options nvidia NVreg_DynamicPowerManagement=0x01

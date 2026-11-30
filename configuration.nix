@@ -55,15 +55,15 @@
   nixpkgs.config.allowUnfree = true;
 
   nixpkgs.overlays = [ ];
-  nixpkgs.config.element-web.conf = {
-    show_labs_settings = true;
-    default_theme = "dark";
-    features = {
-      feature_video_rooms = true;
-      feature_group_calls = true;
-      feature_element_call_video_rooms = true;
-    };
-  };
+  # nixpkgs.config.element-web.conf = {
+  #   show_labs_settings = true;
+  #   default_theme = "dark";
+  #   features = {
+  #     feature_video_rooms = true;
+  #     feature_group_calls = true;
+  #     feature_element_call_video_rooms = true;
+  #   };
+  # };
 
   environment.systemPackages = with pkgs; [
     yt-dlp
