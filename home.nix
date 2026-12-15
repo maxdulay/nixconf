@@ -637,6 +637,7 @@
       hl.window_rule({ match = { class = "^(cs2)$" }, immediate = true, fullscreen_state = "2 2" })
       hl.window_rule({ match = { class = "^(osu!)$" }, immediate = true, fullscreen_state = "2 2" })
       hl.window_rule({ match = { initial_title = "^(.*FINALS.*)$" }, immediate = true })
+      hl.window_rule({ match = { class = "^(fcadefbneo.exe)$" }, immediate = true })
 
       -- Chat apps live on workspace "v"
       hl.window_rule({ match = { title = "^(iamb)$" }, workspace = "name:v" })
@@ -714,15 +715,19 @@
         if online == "0" then
           hl.config({
             animations = { enabled = false },
-            general    = { gaps_in = 0, gaps_out = 0, border_size = 1 },
+            general    = { 
+							gaps_in = 0, 
+							gaps_out = 0, 
+							border_size = 1,
+							allow_tearing = true
+							},
             decoration = {
               rounding = 0,
-              active_opacity = 2.0,
-              inactive_opacity = 2.0,
+              active_opacity = 1.0,
+              inactive_opacity = 1.0,
               shadow = { enabled = false },
               blur   = { enabled = false },
             },
-            misc = { vfr = true },
           })
           hl.monitor({ output = "eDP-1", mode = "2560x1440@60", position = "0x0", scale = 1.6666 })
           hl.exec_cmd(brightnessctl .. " set 1")
@@ -750,7 +755,7 @@
         if #hl.get_monitors() > 1 then
           hl.monitor({ output = "eDP-1", mode = "2560x1440", position = "0x0", scale = 1.6 })
         else
-          hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0", scale = 1 })
+          hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0", scale = 1, vrr=1 })
         end
       end
 
@@ -835,7 +840,7 @@
 				end
 				local monitors = hl.get_monitors()
 				for _, m in pairs(monitors) do
-					hl.exec_cmd("kitten panel --edge top -o window_padding_width='3 10' --lines 1 --output-name '" .. m.name .. "' --name kbar /nix/store/3lq7r8j8rzn5vpdkhhj0jfkd84i3jfhl-kbar/bin/kbar & disown")
+					hl.exec_cmd("kitten panel --edge top -o window_padding_width='3 10' --lines 1 --output-name '" .. m.name .. "' --name kbar ${kbar}/bin/kbar & disown")
 				end
 			end
 
