@@ -61,11 +61,6 @@ in
     dates = "2:00";
     randomizedDelaySec = "45min";
   };
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
 
   fileSystems."/media/hdd" = {
     device = "/dev/disk/by-uuid/bd72103a-4bc8-4076-b3bb-ec6e0e24586d";
@@ -724,7 +719,8 @@ in
   hardware.nvidia = {
     modesetting.enable = true;
     open = false;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    branch = "legacy_580";
+    # package = config.boot.kernelPackages.nvidiaPackages.stable;
   };
 
   hardware.nvidia.prime = {
@@ -732,8 +728,8 @@ in
       enable = true;
       enableOffloadCmd = true;
     };
-    intelBusId = "PCI:0:2:0";
-    nvidiaBusId = "PCI:2:0:0";
+    intelBusId = "PCI:0@0:2:0";
+    nvidiaBusId = "PCI:2@0:0:0";
   };
 
   # List packages installed in system profile. To search, run:
@@ -804,7 +800,7 @@ in
 
   environment.systemPackages = with pkgs; [
     inputs.agenix.packages."${stdenv.hostPlatform.system}".default
-    nixfmt-classic
+    nixfmt
     git
     vim
     python313
@@ -834,12 +830,34 @@ in
 
   services.thermald.enable = true;
   services.auto-cpufreq.enable = true;
-
-  services.ollama = {
-    package = pkgs.ollama-cuda.override { cudaArches = [ "sm_50" ]; };
-    enable = true;
-    # acceleration = "cuda";
-  };
+  services.ollama =
+    let
+      ollamaCuda12 =
+        (pkgs.ollama.override {
+          acceleration = "cuda";
+          cudaPackages = pkgs.cudaPackages_12;
+        }).overrideAttrs
+          (old: {
+            # Pass compute capability 50 directly if ollama's build script reads CUDA_ARCHITECTURES
+            cmakeFlags = (old.cmakeFlags or [ ]) ++ [
+              "-DCMAKE_CUDA_ARCHITECTURES=50"
+            ];
+          });
+    in
+    {
+      enable = true;
+      package = ollamaCuda12;
+    };
+  # nixpkgs.config.cudaCapabilities = [ "5.0" ];
+  # services.ollama = {
+  #   package = pkgs.cudaPackages_12.pkgs.ollama.override {
+  # 	cudaPackages = pkgs.cudaPackages_12;
+  # 	acceleration = "cuda";
+  #     cudaArches = [ "50" ];
+  #   };
+  #   enable = true;
+  #   # acceleration = "cuda";
+  # };
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
