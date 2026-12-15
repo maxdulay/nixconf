@@ -333,7 +333,7 @@ in
                 ATTR{idVendor}=="1415", ATTR{idProduct}=="2000", MODE="777"
 
         				# Disable laptop camera
-        				# SUBSYSTEM=="usb", ATTRS{idVendor}=="0408", ATTRS{idProduct}=="5477", ATTR{authorized}="0"
+        				SUBSYSTEM=="usb", ATTRS{idVendor}=="0408", ATTRS{idProduct}=="5477", ATTR{authorized}="0"
 
                 # Rules for bluetooth
 
@@ -353,7 +353,7 @@ in
   environment.variables.VDPAU_DRIVER = "va_gl";
   environment.variables.LIBVA_DRIVER_NAME = "iHD";
   # environment.sessionVariables.VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json";
-  environment.sessionVariables.VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
+  environment.sessionVariables.VK_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json:/run/opengl-driver-32/share/vulkan/icd.d/nvidia_icd.json";
 
   services.xserver.videoDrivers = [
     "modesetting"
@@ -420,7 +420,7 @@ in
           rustc
         ];
 
-				doCheck = false;
+        doCheck = false;
 
         # checkFlags = [
         #   "--skip=layout::tests::cycle_fixture_subgraph_entry_aligns_with_spine"
@@ -586,7 +586,7 @@ in
         ];
     };
     protontricks.enable = true;
-    # remotePlay.openFirewall = true;
+    remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
     localNetworkGameTransfers.openFirewall = true;
     extraCompatPackages = with pkgs; [
@@ -733,22 +733,32 @@ in
 
   ## Fonts
 
-  fonts.packages = with pkgs; [
-    nerd-fonts.caskaydia-mono
-    nerd-fonts.caskaydia-cove
-    nerd-fonts.jetbrains-mono
-    noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
-    liberation_ttf
-    fira-code
-    fira-code-symbols
-    mplus-outline-fonts.githubRelease
-    dina-font
-    proggyfonts
-    vista-fonts
-    corefonts
-    google-fonts
-  ];
+  fonts = {
+    packages = with pkgs; [
+      nerd-fonts.caskaydia-mono
+      nerd-fonts.caskaydia-cove
+      nerd-fonts.jetbrains-mono
+      noto-fonts
+      noto-fonts-cjk-sans
+      noto-fonts-color-emoji
+      liberation_ttf
+      fira-code
+      fira-code-symbols
+      mplus-outline-fonts.githubRelease
+      dina-font
+      proggyfonts
+      vista-fonts
+      corefonts
+      # google-fonts
+    ];
+    fontconfig = {
+      defaultFonts = {
+        serif = [ "Liberation Serif" ];
+        sansSerif = [ "Liberation Sans" ];
+        monospace = [ "CaskaydiaCove Nerd Font Mono" ];
+      };
+    };
+
+  };
   system.stateVersion = "23.11"; # Did you read the comment?
 }
