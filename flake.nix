@@ -19,6 +19,8 @@
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
     fightcade-flake.url = "github:maxdulay/fightcade-flake";
     fightcade-flake.inputs.nixpkgs.follows = "nixpkgs";
+    massivebridge.url = "github:maxdulay/massivebridge";
+    massivebridge.inputs.nixpkgs.follows = "nixpkgs-stable";
   };
 
   outputs =
@@ -56,6 +58,7 @@
           ./configuration.nix
           ./nixserver/nixserver.nix
           inputs.agenix.nixosModules.default
+          inputs.massivebridge.nixosModules.default
         ];
       };
     };

@@ -48,6 +48,7 @@ in
       owner = "matrix-synapse";
       group = "matrix-synapse";
     };
+    "massivebridge.env".file = ../secrets/massivebridge.env.age;
   };
 
   networking.hostName = "nixserver"; # Define your hostname.
@@ -296,11 +297,12 @@ in
 
     environment = {
       LIVEKIT_URL = "wss://livekit.dulaym.ax:443";
-      # LIVEKIT_SECRET_FROM_FILE = config.age.secrets."livekitsecret".path;
+      LIVEKIT_SECRET_FROM_FILE = config.age.secrets."livekitsecret".path;
       LIVEKIT_KEY_FROM_FILE = config.age.secrets."livekitkey".path;
-      # LIVEKIT_JWT_PORT = "8080";
-			LIVEKIT_HS_SERVER_NAME="dulaym.ax";
-			LIVEKIT_AS_REGISTRATION_FILE=config.age.secrets."lk-jwt-service-registration.yaml".path;
+      LIVEKIT_FULL_ACCESS_HOMESERVERS = "dulaym.ax, maxdu.lat";
+      LIVEKIT_JWT_PORT = "8080";
+      LIVEKIT_HS_SERVER_NAME = "dulaym.ax";
+      LIVEKIT_AS_REGISTRATION_FILE = config.age.secrets."lk-jwt-service-registration.yaml".path;
       # LIVEKIT_LOCAL_HOMESERVERS = "dulaym.ax";
     };
     wantedBy = [ "multi-user.target" ];
@@ -622,6 +624,11 @@ in
       "matrix-synapse.service"
     ];
 
+  };
+
+  services.massivebridge = {
+    enable = true;
+    environmentFile = config.age.secrets."massivebridge.env".path;
   };
 
   services.immich = {
