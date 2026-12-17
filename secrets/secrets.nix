@@ -32,4 +32,5 @@ in
 	"livekitsecret.age".publicKeys = nixserver-users;
 	"livekitkeyfile.age".publicKeys = nixserver-users;
 	"matrix-registration-secret.age".publicKeys = nixserver-users;
+	"lk-jwt-service-registration.yaml.age".publicKeys = nixserver-users;
 }

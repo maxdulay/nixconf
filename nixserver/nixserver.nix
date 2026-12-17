@@ -43,6 +43,11 @@ in
       owner = "matrix-synapse";
       group = "matrix-synapse";
     };
+    "lk-jwt-service-registration.yaml" = {
+      file = ../secrets/lk-jwt-service-registration.yaml.age;
+      owner = "matrix-synapse";
+      group = "matrix-synapse";
+    };
   };
 
   networking.hostName = "nixserver"; # Define your hostname.
@@ -291,10 +296,12 @@ in
 
     environment = {
       LIVEKIT_URL = "wss://livekit.dulaym.ax:443";
-      LIVEKIT_SECRET_FROM_FILE = config.age.secrets."livekitsecret".path;
+      # LIVEKIT_SECRET_FROM_FILE = config.age.secrets."livekitsecret".path;
       LIVEKIT_KEY_FROM_FILE = config.age.secrets."livekitkey".path;
-      LIVEKIT_JWT_PORT = "8080";
-      LIVEKIT_LOCAL_HOMESERVERS = "dulaym.ax";
+      # LIVEKIT_JWT_PORT = "8080";
+			LIVEKIT_HS_SERVER_NAME="dulaym.ax";
+			LIVEKIT_AS_REGISTRATION_FILE=config.age.secrets."lk-jwt-service-registration.yaml".path;
+      # LIVEKIT_LOCAL_HOMESERVERS = "dulaym.ax";
     };
     wantedBy = [ "multi-user.target" ];
 
@@ -590,7 +597,10 @@ in
         per_second = 1;
         burst_count = 20;
       };
-      app_service_config_files = [ "/var/lib/new-matrix-synapse/registration.yaml" ];
+      app_service_config_files = [
+        "/var/lib/new-matrix-synapse/registration.yaml"
+        config.age.secrets."lk-jwt-service-registration.yaml".path
+      ];
     };
     log.root.level = "WARNING";
   };
@@ -806,7 +816,7 @@ in
     python313
     cudatoolkit
     screen
-    nvtop
+    nvtopPackages.full
     ffmpeg
     libopus
     bottom
