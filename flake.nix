@@ -17,7 +17,8 @@
     iamb.inputs.nixpkgs.follows = "nixpkgs";
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
-
+    fightcade-flake.url = "github:maxdulay/fightcade-flake";
+    fightcade-flake.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =

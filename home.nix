@@ -50,13 +50,6 @@
       genericName = "bluetooth manager";
       exec = "kitty --title bluetui bluetui";
     };
-    "fcade-quark" = {
-      type = "Application";
-      name = "Fightcade Replay";
-      exec = "steam-run /home/maxdu/Downloads/Fightcade/emulator/fcade.sh %U";
-      terminal = false;
-      mimeType = [ "x-scheme-handler/fcade" ];
-    };
   };
   gtk = {
     enable = true;

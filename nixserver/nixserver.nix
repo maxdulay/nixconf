@@ -806,7 +806,7 @@ in
     python313
     cudatoolkit
     screen
-    nvtopPackages.full
+    nvtop
     ffmpeg
     libopus
     bottom

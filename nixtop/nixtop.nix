@@ -7,6 +7,9 @@
 }:
 let
   omen-rust = inputs.omen-rust.packages.${pkgs.stdenv.hostPlatform.system}.omen-rust;
+  fightcade = inputs.fightcade-flake.packages.${pkgs.stdenv.hostPlatform.system}.fightcade.override {
+    enable3rdTrainingLua = true;
+  };
 in
 {
   imports = [
@@ -56,12 +59,14 @@ in
   programs.nix-index-database.comma.enable = true;
   users.defaultUserShell = pkgs.zsh;
 
-  # fileSystems."/home/maxdu/Windows" = {
-  #   device = "/dev/disk/by-uuid/D6C6FA39C6FA1987";
-  #   neededForBoot = false;
-  # fsType = "ntfs";
-  #   options = [ "nofail" "ro" ];
-  # };
+  fileSystems."/media/storage" = {
+    device = "/dev/disk/by-uuid/15d15055-ec84-49db-b281-f46d17ee7b30";
+    fsType = "ext4";
+    options = [
+      "defaults"
+      "nofail"
+    ];
+  };
 
   boot.kernel.sysctl = {
     "net.ipv6.conf.all.forwarding" = true;
@@ -452,6 +457,7 @@ in
       # groovy-language-server
       inputs.iamb.packages.${pkgs.stdenv.hostPlatform.system}.default
       inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+      fightcade
       mmdr
       # kalc
       hyprland-shader-chooser
@@ -518,7 +524,7 @@ in
       pinta
       loupe
       pandoc
-      texlive.combined.scheme-full
+      texliveSmall
       # musescore
       chatgpt-shell-cli
       nv-codec-headers-12
@@ -539,7 +545,7 @@ in
       opentabletdriver
       peaclock
       cmatrix
-      nvtopPackages.full
+      nvtop
       killall
       bat
       lua5_1
