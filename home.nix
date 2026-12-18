@@ -475,37 +475,72 @@
   wayland.windowManager.hyprland.portalPackage = null;
   wayland.windowManager.hyprland.configType = "lua";
   wayland.windowManager.hyprland.xdph.settings.screencopy.force_shm = true;
-
   wayland.windowManager.hyprland.extraConfig =
     let
-			kbar = inputs.kbar.packages.${pkgs.stdenv.hostPlatform.system}.kbar;
+      kbar = inputs.kbar.packages.${pkgs.stdenv.hostPlatform.system}.kbar;
       iamb = inputs.iamb.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      nightlight = pkgs.writeText "nightlight.glsl" ''
+        #version 300 es
+        precision mediump float;
+        in vec2 v_texcoord;
+        out vec4 fragColor;
+        uniform sampler2D tex;
+
+        void main() {
+        vec4 this_color = texture2D( tex, v_texcoord ); 
+        fragColor = vec4(this_color.r,this_color.g*0.5,0.0,1.0);
+        }
+      '';
+      noblue = pkgs.writeText "noblue.glsl" ''
+        #version 300 es
+        precision mediump float;
+        in vec2 v_texcoord;
+        out vec4 fragColor;
+        uniform sampler2D tex;
+
+        void main() {
+        vec4 this_color = texture2D( tex, v_texcoord ); 
+        fragColor = vec4(this_color.r,this_color.g,this_color.b*0.1,1.0);
+        }
+      '';
+      inverted = pkgs.writeText "inverted.glsl" ''
+        #version 300 es
+        precision mediump float;
+        in vec2 v_texcoord;
+        out vec4 fragColor;
+        uniform sampler2D tex;
+
+        void main() {
+        vec4 this_color = texture2D( tex, v_texcoord ); 
+        fragColor = vec4(1.0-this_color.r,1.0-this_color.g,1.0-this_color.b,1.0);
+        }
+      '';
     in
     # lua
     ''
       ---------------------------------------------------------------------------
       -- Paths from the Nix store
       ---------------------------------------------------------------------------
-      local hyprctl         = "${pkgs.hyprland}/bin/hyprctl"
-      local brightnessctl   = "${pkgs.brightnessctl}/bin/brightnessctl"
-      local xdotool         = "${pkgs.xdotool}/bin/xdotool"
-      local iamb            = "${iamb}/bin/iamb"
-      local sway_launcher   = "${pkgs.sway-launcher-desktop}/bin/sway-launcher-desktop"
+      local hyprctl       = "${pkgs.hyprland}/bin/hyprctl"
+      local brightnessctl = "${pkgs.brightnessctl}/bin/brightnessctl"
+      local xdotool       = "${pkgs.xdotool}/bin/xdotool"
+      local iamb          = "${iamb}/bin/iamb"
+      local sway_launcher = "${pkgs.sway-launcher-desktop}/bin/sway-launcher-desktop"
 
       ---------------------------------------------------------------------------
       -- Variables
       ---------------------------------------------------------------------------
-      local mod     = "SUPER"
-      local term    = "kitty"
-      local file    = "kitty -o confirm_os_window_close=0 vifm"
-      local browser = "firefox"
+      local mod           = "SUPER"
+      local term          = "kitty"
+      local file          = "kitty -o confirm_os_window_close=0 vifm"
+      local browser       = "firefox"
 
       ---------------------------------------------------------------------------
       -- Monitors
       ---------------------------------------------------------------------------
-      hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0",       scale = 1.6 })
-      hl.monitor({ output = "DP-1",  mode = "2560x1440@180", position = "1600x-170", scale = 1 })
-      hl.monitor({ output = "",      mode = "preferred",     position = "auto",      scale = "auto" })
+      hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0", scale = 1.6 })
+      hl.monitor({ output = "DP-1", mode = "2560x1440@180", position = "1600x-170", scale = 1 })
+      hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
       ---------------------------------------------------------------------------
       -- Environment
@@ -538,85 +573,85 @@
       -- Config
       ---------------------------------------------------------------------------
       hl.config({
-        opengl = { nvidia_anti_flicker = false },
+      	opengl = { nvidia_anti_flicker = false },
 
-        cursor = {
-          no_hardware_cursors = true,
-          sync_gsettings_theme = true,
-        },
+      	cursor = {
+      		no_hardware_cursors = true,
+      		sync_gsettings_theme = true,
+      	},
 
-        xwayland = { force_zero_scaling = true },
+      	xwayland = { force_zero_scaling = true },
 
-        input = {
-          kb_layout = "us",
-          kb_options = "altwin:swap_lalt_lwin, ctrl:nocaps",
-          follow_mouse = 1,
-          repeat_delay = 250,
-          sensitivity = 0,
-          force_no_accel = true,
-          touchpad = {
-            natural_scroll = false,
-            disable_while_typing = true,
-          },
-        },
+      	input = {
+      		kb_layout = "us",
+      		kb_options = "altwin:swap_lalt_lwin, ctrl:nocaps",
+      		follow_mouse = 1,
+      		repeat_delay = 250,
+      		sensitivity = 0,
+      		force_no_accel = true,
+      		touchpad = {
+      			natural_scroll = false,
+      			disable_while_typing = true,
+      		},
+      	},
 
-        dwindle = {
-          -- pseudotile = true,
-          preserve_split = true,
-        },
+      	dwindle = {
+      		-- pseudotile = true,
+      		preserve_split = true,
+      	},
 
-        misc = {
-          animate_manual_resizes = true,
-          disable_hyprland_logo = true,
-          disable_splash_rendering = true,
-          middle_click_paste = false,
-        },
+      	misc = {
+      		animate_manual_resizes = true,
+      		disable_hyprland_logo = true,
+      		disable_splash_rendering = true,
+      		middle_click_paste = false,
+      	},
 
-        general = {
-          gaps_in = 3,
-          gaps_out = 8,
-          border_size = 2,
-          col = {
-            active_border   = { colors = { "rgba(98A4CEff)", "rgba(191A24ff)" }, angle = 45 },
-            inactive_border = { colors = { "rgba(3C3D44ff)", "rgba(444380ff)" }, angle = 45 },
-          },
-          layout = "dwindle",
-          resize_on_border = true,
-        },
+      	general = {
+      		gaps_in = 3,
+      		gaps_out = 8,
+      		border_size = 2,
+      		col = {
+      			active_border   = { colors = { "rgba(98A4CEff)", "rgba(191A24ff)" }, angle = 45 },
+      			inactive_border = { colors = { "rgba(3C3D44ff)", "rgba(444380ff)" }, angle = 45 },
+      		},
+      		layout = "dwindle",
+      		resize_on_border = true,
+      	},
 
-        group = {
-          col = {
-            border_active          = { colors = { "rgba(3C3D44ff)", "rgba(444380ff)" }, angle = 45 },
-            border_inactive        = { colors = { "rgba(1C1D21cc)", "rgba(222938cc)" }, angle = 45 },
-            border_locked_active   = { colors = { "rgba(404356ff)", "rgba(43446Aff)" }, angle = 45 },
-            border_locked_inactive = { colors = { "rgba(1F2128cc)", "rgba(202530cc)" }, angle = 45 },
-          },
-        },
+      	group = {
+      		col = {
+      			border_active          = { colors = { "rgba(3C3D44ff)", "rgba(444380ff)" }, angle = 45 },
+      			border_inactive        = { colors = { "rgba(1C1D21cc)", "rgba(222938cc)" }, angle = 45 },
+      			border_locked_active   = { colors = { "rgba(404356ff)", "rgba(43446Aff)" }, angle = 45 },
+      			border_locked_inactive = { colors = { "rgba(1F2128cc)", "rgba(202530cc)" }, angle = 45 },
+      		},
+      	},
 
-        decoration = {
-          shadow = { enabled = false },
-          blur   = { enabled = false },
-        },
+      	decoration = {
+      		shadow = { enabled = false },
+      		blur   = { enabled = false },
+      	},
 
-        animations = { enabled = true },
+      	animations = { enabled = true },
       })
 
       ---------------------------------------------------------------------------
       -- Animations
       ---------------------------------------------------------------------------
-      hl.curve("wind",   { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
-      hl.curve("winIn",  { type = "bezier", points = { { 0.1, 1.1 },  { 0.1, 1.1 } } })
+      hl.curve("wind", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
+      hl.curve("winIn", { type = "bezier", points = { { 0.1, 1.1 }, { 0.1, 1.1 } } })
       hl.curve("winOut", { type = "bezier", points = { { 0.3, -0.3 }, { 0, 1 } } })
-      hl.curve("liner",  { type = "bezier", points = { { 1, 1 },      { 1, 1 } } })
+      hl.curve("liner", { type = "bezier", points = { { 1, 1 }, { 1, 1 } } })
 
-      hl.animation({ leaf = "windows",     enabled = true, speed = 6,  bezier = "wind",   style = "slide" })
-      hl.animation({ leaf = "windowsIn",   enabled = true, speed = 6,  bezier = "winIn",  style = "slide" })
-      hl.animation({ leaf = "windowsOut",  enabled = true, speed = 5,  bezier = "winOut", style = "slide" })
-      hl.animation({ leaf = "windowsMove", enabled = true, speed = 5,  bezier = "wind",   style = "slide" })
-      hl.animation({ leaf = "border",      enabled = true, speed = 1,  bezier = "liner" })
-      hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "liner",  style = "loop" })
-      hl.animation({ leaf = "fade",        enabled = true, speed = 10, bezier = "default" })
-      hl.animation({ leaf = "workspaces",  enabled = true, speed = 5,  bezier = "wind" })
+      hl.animation({ leaf = "windows", enabled = true, speed = 6, bezier = "wind", style = "slide" })
+      hl.animation({ leaf = "windowsIn", enabled = true, speed = 6, bezier = "winIn", style = "slide" })
+      hl.animation({ leaf = "windowsOut", enabled = true, speed = 5, bezier = "winOut", style = "slide" })
+      hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "wind", style = "slide" })
+      hl.animation({ leaf = "border", enabled = true, speed = 1, bezier = "liner" })
+      hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "liner", style = "loop" })
+      hl.animation({ leaf = "fade", enabled = true, speed = 10, bezier = "default" })
+      hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "wind" })
 
       ---------------------------------------------------------------------------
       -- Window rules
@@ -639,10 +674,11 @@
 
       -- Floating utilities
       hl.window_rule({
-        match = {
-          class = "^(qt5ct|nwg-look|org.kde.ark|pavucontrol|.blueman-manager-wrapped|nm-applet|nm-connection-editor|org.kde.polkit-kde-authentication-agent-1)$",
-        },
-        float = true,
+      	match = {
+      		class =
+      		"^(qt5ct|nwg-look|org.kde.ark|pavucontrol|.blueman-manager-wrapped|nm-applet|nm-connection-editor|org.kde.polkit-kde-authentication-agent-1)$",
+      	},
+      	float = true,
       })
 
       hl.window_rule({ match = { title = "^(.*Logisim-evolution.*)$" }, tile = true })
@@ -653,11 +689,11 @@
 
       -- Keil uVision popups
       hl.window_rule({
-        match = { class = "^(uv4.exe)$", title = "^()$" },
-        float = true,
-        size = "0 0",
-        opacity = "0",
-        no_anim = true,
+      	match = { class = "^(uv4.exe)$", title = "^()$" },
+      	float = true,
+      	size = "0 0",
+      	opacity = "0",
+      	no_anim = true,
       })
       hl.window_rule({ match = { class = "^(uv4.exe)$", title = "^(SECSplashWnd)$" }, float = true })
 
@@ -671,29 +707,29 @@
       -- Autostart
       ---------------------------------------------------------------------------
       hl.on("hyprland.start", function()
-        -- for XDPH
-        hl.exec_cmd("${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-        hl.exec_cmd("${pkgs.dbus}/bin/dbus-update-activation-environment --systemd --all")
-        hl.exec_cmd("${pkgs.systemd}/bin/systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+      	-- for XDPH
+      	hl.exec_cmd("${pkgs.dbus}/bin/dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+      	hl.exec_cmd("${pkgs.dbus}/bin/dbus-update-activation-environment --systemd --all")
+      	hl.exec_cmd("${pkgs.systemd}/bin/systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 
-        hl.exec_cmd("${pkgs.dunst}/bin/dunst") -- notification daemon
+      	hl.exec_cmd("${pkgs.dunst}/bin/dunst")           -- notification daemon
 
-        -- clipboard history
-        hl.exec_cmd("${pkgs.wl-clipboard}/bin/wl-paste --type text --watch cliphist store")
-        hl.exec_cmd("${pkgs.wl-clipboard}/bin/wl-paste --type image --watch cliphist store")
+      	-- clipboard history
+      	hl.exec_cmd("${pkgs.wl-clipboard}/bin/wl-paste --type text --watch cliphist store")
+      	hl.exec_cmd("${pkgs.wl-clipboard}/bin/wl-paste --type image --watch cliphist store")
 
-        hl.exec_cmd("${pkgs.xsetroot}/bin/xsetroot -xcf /home/maxdu/.local/share/icons/Bibata-Modern-Ice/cursors/left_ptr 24")
-        hl.exec_cmd(hyprctl .. " setcursor Bibata-Modern-Ice 24")
+      	hl.exec_cmd("${pkgs.xsetroot}/bin/xsetroot -xcf /home/maxdu/.local/share/icons/Bibata-Modern-Ice/cursors/left_ptr 24")
+      	hl.exec_cmd(hyprctl .. " setcursor Bibata-Modern-Ice 24")
 
-        ac_power()
-
+      	ac_power()
       end)
 
-			hl.on("monitor.added", function(m)
-				hl.exec_cmd(
-              "kitten panel --edge top -o window_padding_width='3 10' --lines 1 --output-name '" .. m.name .. "' --name kbar ${kbar}/bin/kbar & disown"
-				)
-			end)
+      hl.on("monitor.added", function(m)
+      	hl.exec_cmd(
+      		"kitten panel --edge top -o window_padding_width='3 10' --lines 1 --output-name '" ..
+      		m.name .. "' --name kbar ${kbar}/bin/kbar & disown"
+      	)
+      end)
 
       ---------------------------------------------------------------------------
       -- Helper functions (replace the old shell scripts)
@@ -701,141 +737,157 @@
 
       -- Battery / AC profile. Called at startup and by XF86Launch2.
       function ac_power()
-        local f = io.open("/sys/class/power_supply/ADP1/online", "r")
-        local online = f and f:read("*l") or "1"
-        if f then f:close() end
+      	local f = io.open("/sys/class/power_supply/ADP1/online", "r")
+      	local online = f and f:read("*l") or "1"
+      	if f then f:close() end
 
-        if online == "0" then
-          hl.config({
-            animations = { enabled = false },
-            general    = { 
-							gaps_in = 0, 
-							gaps_out = 0, 
-							border_size = 1,
-							allow_tearing = true
-							},
-            decoration = {
-              rounding = 0,
-              active_opacity = 1.0,
-              inactive_opacity = 1.0,
-              shadow = { enabled = false },
-              blur   = { enabled = false },
-            },
-          })
-          hl.monitor({ output = "eDP-1", mode = "2560x1440@60", position = "0x0", scale = 1.6666 })
-          hl.exec_cmd(brightnessctl .. " set 1")
-        else
-          hl.exec_cmd(brightnessctl .. " set 50%")
-        end
+      	if online == "0" then
+      		hl.config({
+      			animations = { enabled = false },
+      			general    = {
+      				gaps_in = 0,
+      				gaps_out = 0,
+      				border_size = 1,
+      				allow_tearing = true
+      			},
+      			decoration = {
+      				rounding         = 0,
+      				active_opacity   = 1.0,
+      				inactive_opacity = 1.0,
+      				shadow           = { enabled = false },
+      				blur             = { enabled = false },
+      			},
+      		})
+      		hl.monitor({ output = "eDP-1", mode = "2560x1440@60", position = "0x0", scale = 1.6666 })
+      		hl.exec_cmd(brightnessctl .. " set 1")
+      	else
+      		hl.exec_cmd(brightnessctl .. " set 50%")
+      	end
       end
 
       -- Gamemode toggle: strip effects, or `hyprctl reload` to restore.
       local gamemode_on = false
       local function gamemode()
-        if gamemode_on then
-          gamemode_on = false
-          hl.exec_cmd(hyprctl .. " reload")
-          return
-        end
+      	if gamemode_on then
+      		gamemode_on = false
+      		hl.exec_cmd(hyprctl .. " reload")
+      		return
+      	end
 
-        gamemode_on = true
-        hl.config({
-          animations = { enabled = false },
-          general    = { gaps_in = 0, gaps_out = 0, border_size = 1 },
-          decoration = { rounding = 0, active_opacity = 1, inactive_opacity = 1 },
-        })
+      	gamemode_on = true
+      	hl.config({
+      		animations = { enabled = false },
+      		general    = { gaps_in = 0, gaps_out = 0, border_size = 1 },
+      		decoration = { rounding = 0, active_opacity = 1, inactive_opacity = 1 },
+      	})
 
-        if #hl.get_monitors() > 1 then
-          hl.monitor({ output = "eDP-1", mode = "2560x1440", position = "0x0", scale = 1.6 })
-        else
-          hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0", scale = 1, vrr=1 })
-        end
+      	if #hl.get_monitors() > 1 then
+      		hl.monitor({ output = "eDP-1", mode = "2560x1440", position = "0x0", scale = 1.6 })
+      	else
+      		hl.monitor({ output = "eDP-1", mode = "2560x1440@165", position = "0x0", scale = 1, vrr = 1 })
+      	end
       end
 
       -- Steam is hidden instead of killed.
       local function kill_active()
-        local win = hl.get_active_window()
-        if win and win.class == "Steam" then
-          hl.exec_cmd(xdotool .. " windowunmap \"$(" .. xdotool .. " getactivewindow)\"")
-        else
-          hl.dispatch(hl.dsp.window.close())
-        end
+      	local win = hl.get_active_window()
+      	if win and win.class == "Steam" then
+      		hl.exec_cmd(xdotool .. " windowunmap \"$(" .. xdotool .. " getactivewindow)\"")
+      	else
+      		hl.dispatch(hl.dsp.window.close())
+      	end
       end
 
       -- Focus the chat workspace if any chat client is open, otherwise start iamb.
       local function open_iamb()
-        local found = false
-        for _, w in ipairs(hl.get_windows()) do
-          if w.initial_title == "Element" or w.title == "iamb" or w.class == "vesktop" then
-            found = true
-            break
-          end
-        end
+      	local found = false
+      	for _, w in ipairs(hl.get_windows()) do
+      		if w.initial_title == "Element" or w.title == "iamb" or w.class == "vesktop" then
+      			found = true
+      			break
+      		end
+      	end
 
-        if found then
-          hl.dispatch(hl.dsp.focus({ workspace = "name:v", on_current_monitor = true }))
-        else
-          hl.exec_cmd(
-            "kitty -o confirm_os_window_close=0 --title iamb " .. iamb,
-            { no_initial_focus = true }
-          )
-        end
+      	if found then
+      		hl.dispatch(hl.dsp.focus({ workspace = "name:v", on_current_monitor = true }))
+      	else
+      		hl.exec_cmd(
+      			"kitty -o confirm_os_window_close=0 --title iamb " .. iamb,
+      			{ no_initial_focus = true }
+      		)
+      	end
       end
 
       -- Toggle the floating sway-launcher-desktop window.
       local function app_launcher()
-        local open = false
-        for _, w in ipairs(hl.get_windows()) do
-          if w.title == "launcher" then
-            open = true
-            break
-          end
-        end
+      	local open = false
+      	for _, w in ipairs(hl.get_windows()) do
+      		if w.title == "launcher" then
+      			open = true
+      			break
+      		end
+      	end
 
-        if open then
-          hl.dispatch(hl.dsp.window.close())
-        else
-          hl.exec_cmd(
-						[=[kitty -o confirm_os_window_close=0 --title launcher env FZF_DEFAULT_OPTS='--height 100% --border sharp --layout reverse --prompt "∷ " --pointer ▶ --marker ⇒' ]=] .. sway_launcher,
-            {
-              float = true,
-              center = true,
-              size = "(monitor_w*0.25) (monitor_h*0.5)",
-              dim_around = true,
-              stay_focused = true,
-              pin = true,
-            }
-          )
-        end
+      	if open then
+      		hl.dispatch(hl.dsp.window.close())
+      	else
+      		hl.exec_cmd(
+      			[=[kitty -o confirm_os_window_close=0 --title launcher env FZF_DEFAULT_OPTS='--height 100% --border sharp --layout reverse --prompt "∷ " --pointer ▶ --marker ⇒' ]=] ..
+      			sway_launcher,
+      			{
+      				float = true,
+      				center = true,
+      				size = "(monitor_w*0.25) (monitor_h*0.5)",
+      				dim_around = true,
+      				stay_focused = true,
+      				pin = true,
+      			}
+      		)
+      	end
       end
 
       local function quit_session()
-        hl.dispatch(hl.dsp.exit())
+      	hl.dispatch(hl.dsp.exit())
       end
 
       -- Float + pin + shrink to 25% (picture-in-picture style)
       local function pip()
-        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-        hl.dispatch(hl.dsp.window.pin({ action = "toggle" }))
-				local mon = hl.get_active_monitor()
-				local w = math.floor(mon.width / mon.scale * 0.25)
-				local h = math.floor(mon.height / mon.scale * 0.25)
-				hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = false }))
+      	hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+      	hl.dispatch(hl.dsp.window.pin({ action = "toggle" }))
+      	local mon = hl.get_active_monitor()
+      	local w = math.floor(mon.width / mon.scale * 0.25)
+      	local h = math.floor(mon.height / mon.scale * 0.25)
+      	hl.dispatch(hl.dsp.window.resize({ x = w, y = h, relative = false }))
       end
 
-			local function toggle_kbar()
-				local layers = hl.get_layers()
-				for _, l in pairs(layers) do
-					if l.namespace == "kitty-panel" then
-						hl.exec_cmd("killall kbar")
-						return
-					end
-				end
-				local monitors = hl.get_monitors()
-				for _, m in pairs(monitors) do
-					hl.exec_cmd("kitten panel --edge top -o window_padding_width='3 10' --lines 1 --output-name '" .. m.name .. "' --name kbar ${kbar}/bin/kbar & disown")
-				end
-			end
+      local function toggle_kbar()
+      	local layers = hl.get_layers()
+      	for _, l in pairs(layers) do
+      		if l.namespace == "kitty-panel" then
+      			hl.exec_cmd("killall kbar")
+      			return
+      		end
+      	end
+      	local monitors = hl.get_monitors()
+      	for _, m in pairs(monitors) do
+      		hl.exec_cmd("kitten panel --edge top -o window_padding_width='3 10' --lines 1 --output-name '" ..
+      		m.name .. "' --name kbar ${kbar}/bin/kbar & disown")
+      	end
+      end
+
+      local function cycle(cmds)
+      	local i = 0
+      	return function()
+      		i = i % #cmds + 1
+      		local cmd = cmds[i]
+      		if type(cmd) == "function" then
+      			cmd()
+      		else
+      			hl.exec_cmd(cmd)
+      		end
+      	end
+      end
+
 
       ---------------------------------------------------------------------------
       -- Binds
@@ -845,7 +897,7 @@
       hl.bind(mod .. " + delete", quit_session)
       hl.bind(mod .. " + W", hl.dsp.window.float({ action = "toggle" }))
       hl.bind(mod .. " + return", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-      hl.bind(mod .. " + SHIFT + space", hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" })) -- fake fullscreen
+      hl.bind(mod .. " + SHIFT + space", hl.dsp.window.fullscreen_state({ internal = 0, client = 3, action = "toggle" }))             -- fake fullscreen
       hl.bind(mod .. " + backspace", hl.dsp.exec_cmd("wlogout"))
       hl.bind("CTRL + ESCAPE", toggle_kbar)
       hl.bind(mod .. " + Y", pip)
@@ -861,7 +913,8 @@
       hl.bind(mod .. " + G", gamemode)
 
       -- Screenshots / OCR
-      hl.bind(mod .. " + P", hl.dsp.exec_cmd("grimblast --freeze copysave area /tmp/screenshot.png && swappy -f /tmp/screenshot.png"))
+      hl.bind(mod .. " + P",
+      	hl.dsp.exec_cmd("grimblast --freeze copysave area /tmp/screenshot.png && swappy -f /tmp/screenshot.png"))
       hl.bind(mod .. " + CTRL + P", hl.dsp.exec_cmd("grimblast save area - | tesseract - - | wl-copy"))
 
       hl.bind(mod .. " + X", hl.dsp.layout("togglesplit"))
@@ -886,9 +939,9 @@
 
       -- Workspaces 1-9, with 0 mapped to workspace 10
       for i = 0, 9 do
-        local ws = (i == 0) and 10 or i
-        hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = ws }))
-        hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = ws, on_current_monitor = true }))
+      	local ws = (i == 0) and 10 or i
+      	hl.bind(mod .. " + SHIFT + " .. i, hl.dsp.window.move({ workspace = ws }))
+      	hl.bind(mod .. " + " .. i, hl.dsp.focus({ workspace = ws, on_current_monitor = true }))
       end
 
       -- Mouse (bindm)
@@ -896,10 +949,10 @@
       hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
       -- Resize (binde)
-      hl.bind(mod .. " + SHIFT + right", hl.dsp.window.resize({ x = 30,  y = 0,   relative = true }), { repeating = true })
-      hl.bind(mod .. " + SHIFT + left",  hl.dsp.window.resize({ x = -30, y = 0,   relative = true }), { repeating = true })
-      hl.bind(mod .. " + SHIFT + up",    hl.dsp.window.resize({ x = 0,   y = -30, relative = true }), { repeating = true })
-      hl.bind(mod .. " + SHIFT + down",  hl.dsp.window.resize({ x = 0,   y = 30,  relative = true }), { repeating = true })
+      hl.bind(mod .. " + SHIFT + right", hl.dsp.window.resize({ x = 30, y = 0, relative = true }), { repeating = true })
+      hl.bind(mod .. " + SHIFT + left", hl.dsp.window.resize({ x = -30, y = 0, relative = true }), { repeating = true })
+      hl.bind(mod .. " + SHIFT + up", hl.dsp.window.resize({ x = 0, y = -30, relative = true }), { repeating = true })
+      hl.bind(mod .. " + SHIFT + down", hl.dsp.window.resize({ x = 0, y = 30, relative = true }), { repeating = true })
 
       -- Locked binds (bindl)
       local calc_rules = { animation = "slide", float = true, center = true, size = "25% 50%" }
@@ -928,6 +981,17 @@
       hl.bind("ALT + 2", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true, repeating = true })
       hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"), { locked = true, repeating = true })
       hl.bind("ALT + 3", hl.dsp.exec_cmd("brightnessctl set +5%"), { locked = true, repeating = true })
+
+      local shaders = cycle({
+      	function() hl.config({ decoration = { screen_shader = "${nightlight}" } }) end,
+      	function() hl.config({ decoration = { screen_shader = "${noblue}" } }) end,
+      	function() hl.config({ decoration = { screen_shader = "${inverted}" } }) end,
+      	function() hl.config({ decoration = { screen_shader = "" } }) end
+      })
+
+
+      hl.bind(mod .. " + F3", shaders)
+      hl.bind("ALT + SHIFT + 3", shaders)
     '';
 
   services.hyprpaper = {

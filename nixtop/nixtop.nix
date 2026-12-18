@@ -390,25 +390,6 @@ in
         # ];
       };
 
-      hyprland-shader-chooser = pkgs.writeShellApplication {
-        name = "shaders";
-        runtimeInputs = with pkgs; [
-          fzf
-          hyprland
-        ];
-        text = # bash
-          ''
-            declare -A commands=(
-            ["Normal"]="hyprctl keyword decoration:screen_shader '[[EMPTY]]'"
-            ["Greyscale"]="hyprctl keyword decoration:screen_shader ~/.config/hypr/shaders/greyscale.glsl"
-            ["Bluelight"]="hyprctl keyword decoration:screen_shader ~/.config/hypr/shaders/yellow.glsl"
-            ["Inverted"]="hyprctl keyword decoration:screen_shader ~/.config/hypr/shaders/inverted.glsl")
-            selected_label=$(printf "%s\n" "''${!commands[@]}" | fzf --prompt="Select command: ")
-            if [[ -n "$selected_label" ]]; then
-            eval "''${commands[$selected_label]}"
-            fi
-          '';
-      };
     in
     [
       # groovy-language-server
@@ -417,7 +398,6 @@ in
       fightcade
       mmdr
       # kalc
-      hyprland-shader-chooser
       home-manager
       pamixer
       libnotify
