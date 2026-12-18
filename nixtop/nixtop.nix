@@ -31,10 +31,6 @@ in
     "wg-full-preshared".file = ../secrets/wg-full-preshared.age;
     "wg-dns-private".file = ../secrets/wg-dns-private.age;
     "wg-dns-preshared".file = ../secrets/wg-dns-preshared.age;
-    "iphone-mac" = {
-      file = ../secrets/iphone-mac.age;
-      mode = "777";
-    };
   };
 
   ## Boot
@@ -238,45 +234,6 @@ in
   hardware.bluetooth.enable = true;
   hardware.bluetooth.input.General.ClassicBondedOnly = false;
   services.blueman.enable = true;
-  # systemd.user.services.ancs-linux = {
-  #   enable = true;
-  #   description = "Apple Notifications";
-  #   serviceConfig = {
-  #     Type = "simple";
-  #     ExecStart = "${ancs-linux}/bin/ancs-linux $MAC";
-  #     EnvironmentFile = config.age.secrets.iphone-mac.path;
-  #   };
-  #   wantedBy = [ ];
-  # };
-  # services.avahi.enable = true;
-  # services.avahi.publish.enable = true;
-  # services.avahi.publish.userServices = true;
-  # systemd.user.services.shairport-sync = {
-  #   enable = true;
-  #   description = "AirPlay server";
-  #   after = [
-  #     "network.target"
-  #     "sound.target"
-  #     "avahi-daemon.service"
-  #   ];
-  #   wantedBy = [ "default.target" ];
-  #   serviceConfig.ExecStart = "${pkgs.shairport-sync}/bin/shairport-sync -v -o alsa";
-  # };
-  # environment.etc."shairport-sync.conf".source =
-  #   let
-  #     configFormat = pkgs.formats.libconfig { };
-  #   in
-  #   configFormat.generate "shairport-sync.conf" {
-  #     diagnostics = {
-  #       log_verbosity = 1;
-  #     };
-  #     general = {
-  #       name = "Nixtop";
-  #       output_backend = "alsa";
-  #       volume_control_profile = "flat";
-  #       default_airplay_volume = -0.0;
-  #     };
-  #   };
   programs.kdeconnect.enable = true;
   networking.firewall = {
     enable = true;

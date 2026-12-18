@@ -17,7 +17,6 @@ in
   "wg-full-preshared.age".publicKeys = nixtop-users ++ [ nixserver ];
   "wg-dns-private.age".publicKeys = nixtop-users;
   "wg-dns-preshared.age".publicKeys = nixtop-users ++ [ nixserver ];
-  "iphone-mac.age".publicKeys = nixtop-users;
   "ddclientpass.age".publicKeys = nixserver-users;
 	"wg-server-private.age".publicKeys = nixserver-users;
 	"wg-client1-preshared.age".publicKeys = nixserver-users;
